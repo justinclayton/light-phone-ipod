@@ -101,6 +101,27 @@ emu-kill: ## Shut the emulator down
 status: ## Show devices; note a USB-connected LP3 appears here too
 	$(ADB) devices -l
 
+# ---- Mac companion app (mac/) ----------------------------------------------
+# Ad-hoc signed (no Apple Developer ID), so the recipient has to approve it
+# once in System Settings; see mac/README.md "Installing on another Mac".
+# DerivedData lives outside ~/Documents: Finder metadata on synced folders
+# breaks ad-hoc code signing.
+MAC_DD      := $(HOME)/Library/Caches/lp3-music-loader/DerivedData
+MAC_APP     := $(MAC_DD)/Build/Products/Release/Music Loader.app
+MAC_VERSION := $(shell sed -n 's/.*CFBundleShortVersionString: *"\(.*\)"/\1/p' mac/project.yml)
+MAC_ZIP     := mac/build/MusicLoader-$(MAC_VERSION).zip
+
+.PHONY: mac-release
+mac-release: ## Build the Mac Music Loader (universal, ad-hoc signed) into a zip to hand to someone
+	cd mac && xcodegen generate
+	xcodebuild -project mac/LP3MusicLoader.xcodeproj -scheme LP3MusicLoader \
+		-configuration Release -destination 'generic/platform=macOS' \
+		-derivedDataPath "$(MAC_DD)" ONLY_ACTIVE_ARCH=NO build
+	codesign --verify --deep --strict "$(MAC_APP)"
+	@mkdir -p mac/build
+	ditto -c -k --keepParent "$(MAC_APP)" "$(MAC_ZIP)"
+	@echo ">> $(MAC_ZIP)  ($$(lipo -archs "$(MAC_APP)/Contents/MacOS/Music Loader"))"
+
 .PHONY: clean
 clean: ## Delete build output
 	./gradlew clean
