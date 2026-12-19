@@ -16,6 +16,26 @@ xcodebuild -project LP3MusicLoader.xcodeproj -scheme LP3MusicLoader -destination
 Build output should live outside `~/Documents` (Finder metadata on synced
 folders breaks ad-hoc code signing of the test bundle).
 
+## Installing on another Mac
+
+`make mac-release` (from the repo root) writes
+`mac/build/MusicLoader-<version>.zip`: a universal, ad-hoc signed Release
+build. It is not notarized, so the other Mac (macOS 14 or later) needs a
+one-time approval:
+
+1. Unzip and drag **Music Loader** into Applications.
+2. Open it. macOS says it can't be opened; click **Done**.
+3. System Settings → Privacy & Security → scroll to "Music Loader was
+   blocked" → **Open Anyway**, then confirm with the Mac's password.
+4. Allow the **Local Network** prompt (the phone can't reach the Mac
+   without it).
+5. On the phone: Settings → Sync → Scan Code on Mac, and scan the QR in the window.
+
+Each rebuild is a different app as far as macOS is concerned: after
+replacing the app, expect step 3 again, a keychain prompt for the TLS key
+(choose **Always Allow**), and possibly the Local Network prompt. If the
+key can't be read the app makes a new one and asks for a rescan.
+
 ## How it works
 
 | Piece | File | Notes |
